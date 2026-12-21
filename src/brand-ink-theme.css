@@ -33,7 +33,8 @@ body.brand-ink .brand-arrival{background:#090c10}
 /* Homepage: keep the montage, photo deck and their timing; change their canvas. */
 body.brand-ink .brand-manifesto{background:#090c10}
 body.brand-ink .brand-manifesto .manifesto-copy h2>span{color:#f3f6f8}
-body.brand-ink .brand-manifesto .manifesto-copy h2>span:nth-child(2){color:#00a3ff}
+body.brand-ink .brand-manifesto .manifesto-copy h2>span.is-focused{color:#00a3ff}
+body.brand-ink .brand-manifesto .manifesto-copy .manifesto-word{color:inherit}
 body.brand-ink .home-offering{background:var(--ink-bg);border-block:1px solid #222c35}
 body.brand-ink .home-offering .home-service-groups h3{color:#65cbff}
 body.brand-ink .home-offering .home-service-groups article{border-color:var(--ink-rule)}

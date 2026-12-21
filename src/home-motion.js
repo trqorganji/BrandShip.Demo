@@ -1,3 +1,4 @@
+import {initHomeBeliefs} from './home-beliefs.js';
 import './home-motion.css';
 
 if (document.body.classList.contains('home-page')) {
@@ -25,23 +26,13 @@ if (document.body.classList.contains('home-page')) {
   wrapScene(manifesto, 'home-manifesto-scene');
   wrapScene(selected, 'home-work-scene');
 
-  const manifestoWords = [...(manifesto?.querySelectorAll('.manifesto-copy h2>span') || [])];
-  const manifestoCopy = manifesto?.querySelector('.manifesto-copy');
-  let filmLink;
-  manifestoWords.forEach((word, index) => word.style.setProperty('--word-index', String(index)));
   if (manifesto) {
-    const orbit = document.createElement('div');
-    orbit.className = 'home-manifesto-orbit';
-    orbit.setAttribute('aria-hidden', 'true');
+    const orbit=document.createElement('div');
+    orbit.className='home-manifesto-orbit';
+    orbit.setAttribute('aria-hidden','true');
     manifesto.querySelector('.home-manifesto-scene').prepend(orbit);
-    const originalLink = manifestoCopy?.querySelector('a');
-    if (originalLink) {
-      filmLink = originalLink.cloneNode(true);
-      filmLink.classList.add('home-film-link');
-      filmLink.inert = true;
-      manifesto.querySelector('.home-manifesto-scene').append(filmLink);
-    }
   }
+  const beliefs=initHomeBeliefs(manifesto,{reduced,compact});
   if (purpose) {
     const ribbon = document.createElement('div');
     ribbon.className = 'home-purpose-ribbon';
@@ -50,10 +41,10 @@ if (document.body.classList.contains('home-page')) {
     purpose.prepend(ribbon);
   }
 
-  const entrances = document.querySelectorAll('.home-section-head,.home-service-groups article,.home-articles>a,.home-conversation>*,.purpose-copy,.brand-purpose .official-film');
+  const entrances = document.querySelectorAll('.home-section-head,.home-service-groups article,.home-service-groups li,.home-articles>a,.home-conversation>*,.purpose-copy,.brand-purpose .official-film');
   entrances.forEach((element, index) => {
     element.classList.add('home-motion-entry');
-    element.style.setProperty('--home-entry-delay', `${index % 2 * 100}ms`);
+    element.style.setProperty('--home-entry-delay', `${element.matches('li') ? [...element.parentElement.children].indexOf(element) * 55 : index % 2 * 100}ms`);
   });
   const observer = new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
@@ -80,6 +71,7 @@ if (document.body.classList.contains('home-page')) {
     const staticView = reduced.matches || compact.matches;
     if (hero) targets.hero = reduced.matches ? 0 : clamp(-hero.getBoundingClientRect().top / hero.offsetHeight);
     targets.manifesto = staticView ? 0 : pinnedProgress(manifesto);
+    beliefs.scroll(targets.manifesto);
     if (selected) {
       const rect = selected.getBoundingClientRect();
       targets.work = staticView ? 0 : clamp((110 - rect.top) / Math.max(1, rect.height - innerHeight + 110));
@@ -115,28 +107,15 @@ if (document.body.classList.contains('home-page')) {
     });
     hero?.style.setProperty('--home-hero-exit', values.hero.toFixed(4));
     if (manifesto) {
-      const staticView = compact.matches || reduced.matches;
-      const copyFocused = manifestoCopy?.contains(document.activeElement);
-      const opening = copyFocused ? 0 : ease(clamp(values.manifesto / .8));
-      const copyExit = staticView || copyFocused ? 0 : ease(clamp((values.manifesto - .04) / .24));
-      const linkReveal = staticView ? 0 : ease(clamp((values.manifesto - .6) / .18));
-      manifesto.style.setProperty('--manifesto-copy-opacity', String(1 - copyExit));
-      manifesto.style.setProperty('--manifesto-link-opacity', String(linkReveal));
-      if (manifestoCopy) manifestoCopy.inert = copyExit > .99;
-      if (filmLink) filmLink.inert = linkReveal < .95;
-      manifesto.style.setProperty('--manifesto-inset-left', `${(1 - opening) * 52}%`);
-      manifesto.style.setProperty('--manifesto-inset-edge', `${(1 - opening) * 9}%`);
-      manifesto.style.setProperty('--manifesto-film-scale', String(1.12 - opening * .12));
-      manifesto.style.setProperty('--manifesto-progress', opening.toFixed(4));
-      manifesto.classList.toggle('is-immersed', opening > .67 && !compact.matches && !reduced.matches);
-      manifestoWords.forEach((word, index) => {
-        const focus = clamp(1 - Math.abs(values.manifesto * 2 - index));
-        word.style.setProperty('--manifesto-word-focus', focus.toFixed(4));
-        word.classList.toggle('is-focused', compact.matches || reduced.matches ? index === 0 : focus >= .5);
-      });
+      const progress=ease(values.manifesto);
+      manifesto.style.setProperty('--manifesto-inset-left','52%');
+      manifesto.style.setProperty('--manifesto-inset-edge',`${9-progress*4}%`);
+      manifesto.style.setProperty('--manifesto-film-scale',String(1.06-progress*.06));
+      manifesto.style.setProperty('--manifesto-progress',progress.toFixed(4));
     }
     selected?.style.setProperty('--work-scroll', values.work.toFixed(4));
     purpose?.style.setProperty('--purpose-drift', `${-values.purpose * 180}px`);
+    purpose?.style.setProperty('--purpose-film-offset', `${(values.purpose-.5)*24}px`);
     if (settling) frame = requestAnimationFrame(render);
     else lastTime = 0;
   }
@@ -154,8 +133,6 @@ if (document.body.classList.contains('home-page')) {
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0; lastTime = 0; }
     else schedule();
   });
-  manifestoCopy?.addEventListener('focusin', schedule);
-  manifestoCopy?.addEventListener('focusout', schedule);
   if (deck) {
     deck.addEventListener('pointermove', event => {
       if (reduced.matches || compact.matches || !finePointer.matches) return;
