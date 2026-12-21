@@ -32,6 +32,13 @@ if (document.body.classList.contains('home-page')) {
     orbit.setAttribute('aria-hidden','true');
     manifesto.querySelector('.home-manifesto-scene').prepend(orbit);
   }
+  const montage=manifesto?.querySelector('.official-film');
+  if(montage) {
+    const stage=document.createElement('div');
+    stage.className='manifesto-film-stage';
+    montage.before(stage);
+    stage.append(montage);
+  }
   const beliefs=initHomeBeliefs(manifesto,{reduced,compact});
   if (purpose) {
     const ribbon = document.createElement('div');
@@ -108,9 +115,9 @@ if (document.body.classList.contains('home-page')) {
     hero?.style.setProperty('--home-hero-exit', values.hero.toFixed(4));
     if (manifesto) {
       const progress=ease(values.manifesto);
-      manifesto.style.setProperty('--manifesto-inset-left','52%');
-      manifesto.style.setProperty('--manifesto-inset-edge',`${9-progress*4}%`);
-      manifesto.style.setProperty('--manifesto-film-scale',String(1.06-progress*.06));
+      const animateFilm=!compact.matches&&!reduced.matches;
+      manifesto.style.setProperty('--manifesto-film-x',`${animateFilm ? (progress-.5)*32 : 0}px`);
+      manifesto.style.setProperty('--manifesto-film-y',`${animateFilm ? 44-progress*88 : 0}px`);
       manifesto.style.setProperty('--manifesto-progress',progress.toFixed(4));
     }
     selected?.style.setProperty('--work-scroll', values.work.toFixed(4));

@@ -3,12 +3,11 @@ export function initHomeBeliefs(section, {reduced, compact}) {
   if (!section) return {scroll:()=>{}};
   const copy=section.querySelector('.manifesto-copy');
   const words=[...copy.querySelectorAll('h2 > span')];
-  let active=0,visible=false,paused=false,timer=0,lastScrollStep=-1;
+  let active=0,visible=false,filmVisible=false,timer=0,lastScrollStep=-1;
   const controls=document.createElement('div');
   controls.className='manifesto-sequence-controls';
-  controls.innerHTML='<span class="manifesto-sequence-track" aria-hidden="true"><i></i></span><span class="manifesto-sequence-count" aria-hidden="true">01 / 03</span><button class="manifesto-sequence-pause" type="button" aria-label="Pause word animation" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button>';
+  controls.innerHTML='<span class="manifesto-sequence-track" aria-hidden="true"><i></i></span><span class="manifesto-sequence-count" aria-hidden="true">01 / 03</span>';
   copy.querySelector('h2').after(controls);
-  const pause=controls.querySelector('button');
   const counter=controls.querySelector('.manifesto-sequence-count');
   const buttons=words.map((word,index)=>{
     const button=document.createElement('button');
@@ -30,22 +29,17 @@ export function initHomeBeliefs(section, {reduced, compact}) {
   }
   function restart() {
     clearTimeout(timer);timer=0;
-    const interacting=copy.contains(document.activeElement)&&document.activeElement!==pause;
-    const running=visible&&!paused&&!reduced.matches&&!document.hidden&&!interacting;
+    const interacting=copy.contains(document.activeElement);
+    const running=visible&&!reduced.matches&&!document.hidden&&!interacting;
     section.classList.toggle('is-belief-running',running);
-    pause.hidden=reduced.matches;
-    if(running)timer=setTimeout(()=>{activate(active+1);restart();},3600);
+    section.classList.toggle('is-film-moving',filmVisible&&!reduced.matches&&!document.hidden);
+    if(running)timer=setTimeout(()=>{activate(active+1);restart();},1500);
   }
-  pause.addEventListener('click',()=>{
-    paused=!paused;
-    pause.setAttribute('aria-label',paused?'Play word animation':'Pause word animation');
-    pause.setAttribute('aria-pressed',String(paused));
-    pause.firstElementChild.textContent=paused?'▷':'Ⅱ';
-    restart();
-  });
   copy.addEventListener('focusin',restart);
   copy.addEventListener('focusout',()=>queueMicrotask(restart));
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;restart();},{threshold:.25}).observe(copy);
+  const film=section.querySelector('.manifesto-film-stage');
+  if(film)new IntersectionObserver(entries=>{filmVisible=entries[0].isIntersecting;restart();},{threshold:.15}).observe(film);
   document.addEventListener('visibilitychange',restart);
   reduced.addEventListener('change',()=>{if(reduced.matches)activate(0);restart();});
   activate(0);

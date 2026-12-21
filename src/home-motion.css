@@ -15,8 +15,11 @@
 .home-motion .manifesto-copy h2>span{animation:none;transform:translateX(calc(14px * (1 - var(--manifesto-word-focus,0))));color:inherit;transition:color .5s var(--home-motion-ease)}
 .home-motion .manifesto-copy h2>span.is-focused{color:#00a3ff}
 .home-motion .manifesto-copy>p:not(.home-label){max-width:340px;font-size:clamp(17px,1.5vw,22px);transition:color .65s var(--home-motion-ease)}
-.home-motion .brand-manifesto .official-film{position:absolute;inset:0;z-index:0;clip-path:inset(var(--manifesto-inset-edge) 0 var(--manifesto-inset-edge) var(--manifesto-inset-left));will-change:clip-path}
-.home-motion .brand-manifesto .official-film video{height:100%;aspect-ratio:auto;width:100%;object-fit:cover;transform:scale(var(--manifesto-film-scale));will-change:transform}
+.home-motion .brand-manifesto .manifesto-film-stage{position:absolute;left:54%;right:3%;top:15%;bottom:12%;z-index:0;transform:translate3d(var(--manifesto-film-x,0px),var(--manifesto-film-y,0px),0);will-change:transform}
+.home-motion .brand-manifesto .manifesto-film-stage .official-film{position:relative;inset:auto;margin:0;width:100%;height:100%;clip-path:none;overflow:hidden;border-radius:6px;transform-origin:center;animation:manifesto-frame-float 6s ease-in-out infinite;animation-play-state:paused}
+.home-motion .brand-manifesto.is-film-moving .official-film{animation-play-state:running}
+@keyframes manifesto-frame-float{0%,100%{transform:translate3d(-10px,12px,0) rotate(-1deg)}50%{transform:translate3d(10px,-16px,0) rotate(1deg)}}
+.home-motion .brand-manifesto .official-film video{height:100%;aspect-ratio:auto;width:100%;object-fit:cover;transform:scale(1.09);will-change:transform;animation:manifesto-camera-drift 9s ease-in-out infinite alternate;animation-play-state:paused}
 .home-motion .brand-manifesto .official-film:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000b,transparent 80%);opacity:var(--manifesto-progress);pointer-events:none}
 .home-motion .brand-manifesto .official-film figcaption{position:absolute;right:5vw;bottom:4svh;left:55%;z-index:1;color:white;text-align:right;justify-content:flex-end;font-size:11px}.home-motion .brand-manifesto .official-film figcaption>span{display:none}
 .home-motion .brand-manifesto.is-immersed .manifesto-copy{color:#fff}.home-motion .brand-manifesto.is-immersed .manifesto-copy>p:not(.home-label){color:#ddd}.home-motion .brand-manifesto.is-immersed .home-label{color:#b8d6e5}
@@ -52,15 +55,15 @@
 .home-motion .brand-manifesto{height:235svh}
 .home-motion .home-manifesto-scene{padding:110px 7vw 40px}
 .home-motion .manifesto-copy{opacity:1;transform:none}
-.home-motion .manifesto-copy h2>span{transform:translateX(calc(var(--manifesto-word-focus,0)*9px));transition:color .65s var(--home-motion-ease),transform .8s var(--home-motion-ease)}
+.home-motion .manifesto-copy h2>span{transform:translateX(calc(var(--manifesto-word-focus,0)*9px));transition:color .32s var(--home-motion-ease),transform .45s var(--home-motion-ease)}
 .manifesto-word{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:inherit;cursor:pointer}
 .manifesto-word:focus-visible{outline:2px solid #00a3ff;outline-offset:7px;border-radius:2px}
 .manifesto-sequence-controls{display:flex;align-items:center;gap:16px;max-width:310px;margin:0 0 22px;color:#b8c8d3}
 .manifesto-sequence-track{display:block;position:relative;flex:1;height:2px;background:#ffffff26;overflow:hidden}
-.manifesto-sequence-track i{display:block;width:33.333%;height:100%;background:#00a3ff;transform:translateX(calc(var(--belief-index,0)*100%));transition:transform .85s var(--home-motion-ease)}
+.manifesto-sequence-track i{display:block;width:33.333%;height:100%;background:#00a3ff;transform:translateX(calc(var(--belief-index,0)*100%));transition:transform .4s var(--home-motion-ease)}
 .manifesto-sequence-count{font-size:10px;letter-spacing:.16em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.manifesto-sequence-pause{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid #ffffff24;border-radius:50%;background:transparent;color:#d2e2ec;font-size:12px;cursor:pointer;transition:border-color .25s,color .25s}
-.manifesto-sequence-pause:hover{border-color:#00a3ff;color:#00a3ff}
+
+
 .home-motion .home-manifesto-orbit{opacity:.7;transform:translateY(-50%) rotate(calc(var(--manifesto-progress,0)*36deg));transition:opacity 1s}
 .home-manifesto-orbit:before{content:"";position:absolute;inset:0;border-radius:inherit;background:conic-gradient(from 0deg,transparent 65%,#00a3ff45 84%,transparent 95%);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);animation:belief-orbit 24s linear infinite;animation-play-state:paused}
 .is-belief-running .home-manifesto-orbit:before{animation-play-state:running}
@@ -100,4 +103,21 @@
  .home-motion .home-service-groups article:before,.home-motion .purpose-copy em:after{transform:scaleX(1);transition:none}
  .home-motion .brand-purpose .official-film video{transform:none}
 }
-.manifesto-sequence-pause[hidden]{display:none}
+
+
+/* The video panel travels with scroll and floats continuously while visible. */
+.home-motion .brand-manifesto .manifesto-film-stage .official-film figcaption{display:none}
+.home-motion .brand-manifesto.is-film-moving .official-film video{animation-play-state:running}
+@keyframes manifesto-camera-drift{from{transform:scale(1.07) translate3d(-1%,0,0)}to{transform:scale(1.15) translate3d(1%,1%,0)}}
+@media(max-width:800px){
+ .home-motion .brand-manifesto .manifesto-film-stage{position:relative;inset:auto;transform:none;margin-top:35px;will-change:auto}
+ .home-motion .brand-manifesto .manifesto-film-stage .official-film{height:auto;animation-name:manifesto-frame-float-mobile}
+ .home-motion .brand-manifesto .manifesto-film-stage video{aspect-ratio:16/10;height:auto}
+}
+@keyframes manifesto-frame-float-mobile{0%,100%{transform:translate3d(-3px,6px,0) rotate(-.5deg)}50%{transform:translate3d(3px,-6px,0) rotate(.5deg)}}
+@media(prefers-reduced-motion:reduce){
+ .home-motion .brand-manifesto .manifesto-film-stage{position:relative;inset:auto;transform:none;will-change:auto}
+ .home-motion .brand-manifesto .manifesto-film-stage .official-film,
+ .home-motion .brand-manifesto .manifesto-film-stage .official-film video{animation:none;transform:none;will-change:auto}
+ .home-motion .brand-manifesto .manifesto-film-stage .official-film{height:auto}
+}
