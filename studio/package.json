@@ -1,0 +1,7 @@
+{
+  "name": "brandship-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev":"sanity dev", "build":"sanity build", "deploy":"sanity deploy", "login":"sanity login", "seed":"sanity exec ./import-content.mjs --with-user-token"},
+  "dependencies": {"sanity":"7.1.0", "react":"19.3.1", "react-dom":"19.3.1", "styled-components":"^6.1.19"}
+}

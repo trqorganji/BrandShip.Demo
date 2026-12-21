@@ -1,3 +1,4 @@
+import './case-portfolio.js';
 import { initNavigation } from './navigation.js';
 const baseUrl=import.meta.env.BASE_URL;
 const pageUrl=path=>`${baseUrl}${path}`;

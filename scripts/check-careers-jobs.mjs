@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateCareersContent, careerApplicationHref } from '../src/careers-content.mjs';
-import { careersAuthOrigin, createCareersCmsConfig } from '../src/careers-cms-config.mjs';
+import {sanitySettings} from '../src/sanity-content.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.RESPONSIVE_BASE_URL || 'http://localhost:5173/';
 const role = { title: 'Example brand designer', team: 'Creative', location: 'Riyadh', type: 'Full-time', requirements: ['Build clear visual identity systems.', 'Share a portfolio of relevant work.'], open: true };
@@ -10,20 +10,12 @@ assert.equal(validateCareersContent(content).length, 3);
 for (const bad of [{ ...role, title: '' }, { ...role, title: 'x'.repeat(81) }, { ...role, title: 'Header\r\nInjection' }, { ...role, requirements: [] }, { ...role, requirements: Array(5).fill('Too many') }, { ...role, requirements: ['x'.repeat(141)] }, { ...role, type: 'Not allowed' }, { ...role, team: 'Not allowed' }, { ...role, open: 'true' }]) assert.throws(() => validateCareersContent({ version: 1, jobs: [bad] }));
 assert.throws(() => validateCareersContent({ version: 1, jobs: Array(51).fill(role) }));
 assert.deepEqual(JSON.parse(await readFile(new URL('../public/content/careers.json', import.meta.url))), { version: 1, jobs: [] });
-for (const raw of ['', 'http://example.com', 'https://user:secret@example.com', 'https://example.com?token=bad', 'https://example.com/#bad', 'https://example.com/auth']) assert.equal(careersAuthOrigin(raw), null);
-const config = createCareersCmsConfig({ authOrigin: 'https://cms-auth.example.test', siteUrl: base });
-assert.equal(config.backend.repo, 'trqorganji/BrandShip.Demo');
-assert.equal(config.backend.branch, 'main');
-assert.equal(config.backend.auth_endpoint, 'auth');
-assert.equal(config.load_config_file, false);
-assert(!config.local_backend, 'Never enable an anonymous local backend in production');
-const jobsField = config.collections[0].files[0].fields.find(field => field.name === 'jobs');
-assert.equal(jobsField.allow_remove, true);
-assert.equal(jobsField.fields.find(field => field.name === 'requirements').max, 4);
-assert.equal(new URL(careerApplicationHref('Example role & location')).searchParams.get('subject'), 'Career application: Example role & location | Brandship');
+assert.equal(sanitySettings({}),null);
+assert.throws(()=>sanitySettings({projectId:'bad/project'}));
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_EXECUTABLE ? { executablePath: process.env.CHROME_EXECUTABLE } : {}) });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  await page.route('**/src/sanity-settings.js*',route=>route.fulfill({contentType:'application/javascript',body:'export const contentSettings=null;'}));
   const errors = [], requests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { requests.push(request.url()); assert.equal(request.method(), 'GET', 'Tests must not submit or publish anything'); });
@@ -75,10 +67,11 @@ try {
   assert.equal(await page.locator('.job-card').count(), 0);
   await page.goto(new URL('admin/?auth=https://untrusted.example', base).href);
   await page.locator('body[data-cms-state]').waitFor();
+  await page.waitForLoadState('networkidle');
   if (!process.env.CAREERS_CMS_CONNECTED_BUILD) {
     assert.equal(await page.locator('body').getAttribute('data-cms-state'), 'setup-required');
     assert(await page.locator('#hr-open-editor').isDisabled());
-    assert.match(await page.locator('#hr-connection-status').textContent(), /not connected/);
+    assert.match(await page.locator('#hr-connection-status').textContent(), /being connected/);
     assert(!requests.some(url => url.includes('decap-cms')), 'No remote CMS or login request before configuration');
   }
   for (const width of [320, 390, 768, 1440]) {

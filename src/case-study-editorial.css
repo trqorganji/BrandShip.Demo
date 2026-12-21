@@ -139,3 +139,5 @@
   .cs-next-link>svg{width:26px;height:26px;flex-basis:26px}
 }
 @media(prefers-reduced-motion:reduce){.cs-hero-image{animation:none;transform:none}.cs-project .cs-diagram-draw path{stroke-dashoffset:0}.cs-concept-diagram,.cs-concept-watermark,.cs-concept[data-motif] .cs-concept-diagram{transform:none}.cs-chapter-nav a::after,.cs-next-link>img{transition:none}}
+
+.cs-project-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:48px}.cs-project-gallery figure{margin:0}.cs-project-gallery img{display:block;width:100%;height:auto}.cs-project-gallery figcaption{font-size:13px;line-height:1.6;padding-top:12px}.cs-project .cs-work-gallery{grid-template-columns:1fr}.cs-project .cs-overview p,.cs-project .cs-strategy p,.cs-project .cs-work-intro p{white-space:pre-line;overflow-wrap:anywhere}@media(max-width:800px){.cs-project-gallery{grid-template-columns:1fr;gap:24px}}

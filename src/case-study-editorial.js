@@ -1,19 +1,10 @@
+import {caseAssetUrl} from './case-studies-content.mjs';
 import './case-study-editorial.css';
 
 const base = import.meta.env.BASE_URL;
-const asset = file => `${base}${file.replace(/^\//, '')}`;
+const asset = file => caseAssetUrl(file,base);
 const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>';
-const marks = {
-  'king-salman-gate': 'client-original-king-salman-gate.png',
-  'rua-al-haram': 'client-original-rua-al-haram.webp',
-  'madina-made': 'client-madina-made.png',
-  'riyadh-schools-group': 'client-original-riyadh-schools.svg',
-  qiddiya: 'client-original-qiddiya.jpeg', eksab: 'client-original-eksab.jpg',
-  masar: 'client-original-masar.jpeg', 'king-salman-park': 'client-original-king-salman-park.png',
-  'jeddah-central': 'client-original-jeddah-central.png', 'invest-saudi': 'client-original-invest-saudi.webp'
-};
-
 // Editorial diagrams interpret the draft narrative; they are not client artwork.
 const diagrams = {
   masar: ['flow', ['M20 50H260C390 50 360 180 500 180H980', 'M20 180H980', 'M20 310H260C390 310 360 180 500 180H980']],
@@ -30,38 +21,44 @@ const diagrams = {
 
 export function renderCaseStudy({ key, data, nextKey, next, index, total }) {
   const main = document.querySelector('#main');
-  const [motif, paths] = diagrams[key];
+  const [motif, paths] = diagrams[key] || ['custom', []];
+  const hasBrief = Boolean(data.statement || data.summary || data.challenge);
+  const hasIdea = Boolean(data.word || data.response);
+  const hasWork = Boolean(data.deliveryTitle || data.delivery || data.logo || data.gallery.length);
+  const chapters = [hasBrief && ['brief','The brief'],hasIdea && ['idea','The idea'],hasWork && ['work','The work'],data.scope.length && ['scope','Scope of work']].filter(Boolean);
+  const label = id => { const i = chapters.findIndex(item => item[0] === id); return `${String(i + 1).padStart(2,'0')} / ${chapters[i][1]}`; };
   document.title = `${data.name} | Brandship`;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', `${data.name}: ${data.tagline}. Explore Brandship’s project story and scope of work.`);
+  document.querySelector('meta[name="description"]')?.setAttribute('content', `${data.name}${data.tagline ? `: ${data.tagline}` : ''}. Explore Brandship’s work.`);
   main.className = 'cs-project';
   main.dataset.project = key;
   main.innerHTML = `
     <section class="cs-hero" aria-labelledby="cs-project-title">
-      <img class="cs-hero-image" src="${asset(data.image)}" alt="${escape(data.name)} project visual" fetchpriority="high" decoding="async">
+      <img class="cs-hero-image" src="${asset(data.image)}" alt="${escape(data.imageAlt)}" fetchpriority="high" decoding="async">
       <div class="cs-hero-shade"></div>
-      <div class="cs-hero-top"><a href="${base}work.html">All work <span aria-hidden="true">/</span></a><span>Case ${String(index).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span></div>
-      <div class="cs-hero-copy"><span class="cs-eyebrow">${escape(data.sector)}</span><h1 id="cs-project-title">${escape(data.name)}</h1><p>${escape(data.tagline)}</p></div>
-      <a class="cs-hero-discover" href="#cs-brief">Discover the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+      <div class="cs-hero-top"><a href="${base}work.html">All work <span aria-hidden="true">/</span></a><span>Case ${String(index).padStart(2,'0')} / ${String(total).padStart(2,'0')}</span></div>
+      <div class="cs-hero-copy"><span class="cs-eyebrow">${escape(data.sector)}</span><h1 id="cs-project-title">${escape(data.name)}</h1>${data.tagline ? `<p>${escape(data.tagline)}</p>` : ''}</div>
+      ${chapters.length ? `<a class="cs-hero-discover" href="#cs-${chapters[0][0]}">Discover the story <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>` : ''}
     </section>
-    <nav class="cs-chapter-nav" aria-label="Project chapters"><div><span class="cs-nav-project">${escape(data.name)}</span>${[['brief','01','The brief'],['idea','02','The idea'],['work','03','The work'],['scope','04','Scope of work']].map(([id, number, label]) => `<a href="#cs-${id}"><small>${number}</small>${label}</a>`).join('')}</div></nav>
-    <section id="cs-brief" class="cs-brief cs-shell" aria-labelledby="cs-brief-title">
-      <div class="cs-section-heading"><span class="cs-eyebrow">01 / The brief</span><p class="cs-review-tag">Editorial demo · project copy pending approval</p></div>
-      <div class="cs-overview"><h2 id="cs-brief-title">${escape(data.statement)}<span class="cs-blue-stop">.</span></h2><p>${escape(data.summary)}</p></div>
-      <dl class="cs-facts"><div><dt>Client / project</dt><dd>${escape(data.name)}</dd></div><div><dt>Sector</dt><dd>${escape(data.sector)}</dd></div><div><dt>Practice</dt><dd>${escape(data.scope.slice(0, 2).join(' · '))}</dd></div></dl>
-      <div class="cs-challenge"><span class="cs-eyebrow">The challenge</span><h3>${escape(data.challenge)}</h3></div>
-    </section>
-    <section id="cs-idea" class="cs-concept" aria-labelledby="cs-idea-title" data-motif="${motif}">
-      <div class="cs-shell"><div class="cs-section-heading"><span class="cs-eyebrow">02 / The defining idea</span><span class="cs-concept-caption">An editorial interpretation of the draft narrative</span></div>
-      <div class="cs-concept-stage"><span class="cs-concept-watermark" aria-hidden="true">${escape(data.word)}</span><svg class="cs-concept-diagram" viewBox="0 0 1000 360" aria-hidden="true"><g class="cs-diagram-guides">${paths.map(d => `<path d="${d}"/>`).join('')}</g><g class="cs-diagram-draw">${paths.map((d, i) => `<path d="${d}" pathLength="1" style="--path-order:${i}"/>`).join('')}</g></svg><h2 id="cs-idea-title">${escape(data.word)}<span>.</span></h2></div>
-      <div class="cs-strategy"><span class="cs-eyebrow">Brandship’s direction</span><p>${escape(data.response)}</p></div></div>
-    </section>
-    <section id="cs-work" class="cs-work cs-shell" aria-labelledby="cs-work-title">
-      <div class="cs-section-heading"><span class="cs-eyebrow">03 / The work</span></div>
-      <div class="cs-work-intro"><h2 id="cs-work-title">${escape(data.deliveryTitle)}</h2><p>${escape(data.delivery)}</p></div>
-      <div class="cs-work-gallery"><figure class="cs-client-mark"><div><img src="${asset(`assets/${marks[key]}`)}" alt="${escape(data.name)} client mark" loading="lazy" decoding="async"></div><figcaption><span>Client mark</span><span>Existing supplied artwork</span></figcaption></figure><aside class="cs-artwork-note"><span class="cs-eyebrow">A closer look</span><h3>The detail behind<br>the direction<span class="cs-blue-stop">.</span></h3><p>This demo currently includes a project visual and client mark. Approved identity layouts, applications and supporting project photography are needed to complete the visual story.</p><span class="cs-assets-status">Additional project assets pending approval</span></aside></div>
-    </section>
-    <section id="cs-scope" class="cs-scope cs-shell" aria-labelledby="cs-scope-title"><div class="cs-section-heading"><h2 id="cs-scope-title">Scope of work<span class="cs-blue-stop">.</span></h2></div><div class="cs-scope-grid"><ol>${data.scope.map((item, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${escape(item)}</li>`).join('')}</ol></div></section>
-    <section class="cs-next cs-shell" aria-label="Next project"><div class="cs-next-top"><span class="cs-eyebrow">Continue exploring</span><a href="${base}work.html">View all work ${arrow}</a></div><a class="cs-next-link" href="${base}case-study.html?project=${nextKey}"><img src="${asset(next.image)}" alt="" loading="lazy" decoding="async"><div><span>Next case study / ${escape(next.sector)}</span><h2>${escape(next.name)}</h2></div>${arrow}</a></section>`;
+    ${chapters.length ? `<nav class="cs-chapter-nav" aria-label="Project chapters"><div><span class="cs-nav-project">${escape(data.name)}</span>${chapters.map(([id,title],i)=>`<a href="#cs-${id}"><small>${String(i+1).padStart(2,'0')}</small>${title}</a>`).join('')}</div></nav>` : ''}
+    ${hasBrief ? `<section id="cs-brief" class="cs-brief cs-shell" aria-labelledby="cs-brief-title">
+      <div class="cs-section-heading"><span class="cs-eyebrow">${label('brief')}</span></div>
+      <div class="cs-overview"><h2 id="cs-brief-title">${escape(data.statement || data.name)}<span class="cs-blue-stop">.</span></h2>${data.summary ? `<p>${escape(data.summary)}</p>` : ''}</div>
+      <dl class="cs-facts"><div><dt>Client / project</dt><dd>${escape(data.name)}</dd></div><div><dt>Sector</dt><dd>${escape(data.sector)}</dd></div>${data.scope.length ? `<div><dt>Practice</dt><dd>${escape(data.scope.slice(0,2).join(' · '))}</dd></div>` : ''}</dl>
+      ${data.challenge ? `<div class="cs-challenge"><span class="cs-eyebrow">The challenge</span><h3>${escape(data.challenge)}</h3></div>` : ''}
+    </section>` : ''}
+    ${hasIdea ? `<section id="cs-idea" class="cs-concept" aria-labelledby="cs-idea-title" data-motif="${motif}">
+      <div class="cs-shell"><div class="cs-section-heading"><span class="cs-eyebrow">${label('idea')}</span></div>
+      <div class="cs-concept-stage">${data.word ? `<span class="cs-concept-watermark" aria-hidden="true">${escape(data.word)}</span>` : ''}${paths.length ? `<svg class="cs-concept-diagram" viewBox="0 0 1000 360" aria-hidden="true"><g class="cs-diagram-guides">${paths.map(d=>`<path d="${d}"/>`).join('')}</g><g class="cs-diagram-draw">${paths.map((d,i)=>`<path d="${d}" pathLength="1" style="--path-order:${i}"/>`).join('')}</g></svg>` : ''}<h2 id="cs-idea-title">${escape(data.word || 'Brand direction')}<span>.</span></h2></div>
+      ${data.response ? `<div class="cs-strategy"><span class="cs-eyebrow">Brandship’s direction</span><p>${escape(data.response)}</p></div>` : ''}</div>
+    </section>` : ''}
+    ${hasWork ? `<section id="cs-work" class="cs-work cs-shell" aria-label="The work">
+      <div class="cs-section-heading"><span class="cs-eyebrow">${label('work')}</span></div>
+      ${data.deliveryTitle || data.delivery ? `<div class="cs-work-intro">${data.deliveryTitle ? `<h2>${escape(data.deliveryTitle)}</h2>` : ''}${data.delivery ? `<p>${escape(data.delivery)}</p>` : ''}</div>` : ''}
+      ${data.logo ? `<div class="cs-work-gallery"><figure class="cs-client-mark"><div><img src="${asset(data.logo)}" alt="${escape(data.name)} client mark" loading="lazy" decoding="async"></div></figure></div>` : ''}
+      ${data.gallery.length ? `<div class="cs-project-gallery">${data.gallery.map(item=>`<figure><img src="${asset(item.image)}" alt="${escape(item.alt)}" loading="lazy" decoding="async">${item.caption ? `<figcaption>${escape(item.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
+    </section>` : ''}
+    ${data.scope.length ? `<section id="cs-scope" class="cs-scope cs-shell" aria-labelledby="cs-scope-title"><div class="cs-section-heading"><h2 id="cs-scope-title">Scope of work<span class="cs-blue-stop">.</span></h2></div><div class="cs-scope-grid"><ol>${data.scope.map((item,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span>${escape(item)}</li>`).join('')}</ol></div></section>` : ''}
+    ${next ? `<section class="cs-next cs-shell" aria-label="Next project"><div class="cs-next-top"><span class="cs-eyebrow">Continue exploring</span><a href="${base}work.html">View all work ${arrow}</a></div><a class="cs-next-link" href="${base}case-study.html?project=${nextKey}"><img src="${asset(next.image)}" alt="" loading="lazy" decoding="async"><div><span>Next case study / ${escape(next.sector)}</span><h2>${escape(next.name)}</h2></div>${arrow}</a></section>` : ''}`;
   main.removeAttribute('aria-busy');
   enableCaseMotion(main);
 }
@@ -89,7 +86,7 @@ function enableCaseMotion(main) {
     entries.forEach(entry => { if (entry.isIntersecting) active.add(entry.target); else active.delete(entry.target); });
     schedule();
   }, { rootMargin: '100px' });
-  [hero, concept].forEach(section => visibility.observe(section));
+  [hero, concept].filter(Boolean).forEach(section => visibility.observe(section));
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   reduced.addEventListener('change', schedule);

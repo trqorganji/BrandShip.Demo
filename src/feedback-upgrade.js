@@ -43,7 +43,7 @@ if (workContent) {
 const insights = document.querySelector('.insights-catalogue-content');
 if (insights) {
   const head = insights.querySelector('.insights-directory-head');
-  head?.querySelector('span')?.replaceChildren(document.createTextNode('Research · Perspectives · Reports · Sector insights · Magazine · News'));
+  head?.querySelector('span')?.replaceChildren(document.createTextNode('Research · Perspectives · Sector insights · Magazine'));
   head?.insertAdjacentHTML('beforeend', `<p class="approval-note">Reports and News below are layout placeholders; only approved publications should appear at launch.</p>`);
   const existingEntries = [...insights.querySelectorAll('.insight-entry')];
   existingEntries.forEach((entry, index) => entry.dataset.topic = ['research', 'magazine', 'perspectives', 'research', 'sector'][index]);
@@ -55,7 +55,7 @@ if (insights) {
     const tabs = insights.querySelector('.insight-tabs');
     if (!tabs) return;
     tabs.replaceChildren();
-    [['All', 'all'], ['Research', 'research'], ['Perspectives', 'perspectives'], ['Reports', 'reports'], ['Sector insights', 'sector'], ['Magazine', 'magazine'], ['News', 'news']].forEach(([label, topic]) => {
+    [['All', 'all'], ['Research', 'research'], ['Perspectives', 'perspectives'], ['Sector insights', 'sector'], ['Magazine', 'magazine']].forEach(([label, topic]) => {
       const button = document.createElement('button'); button.type = 'button'; button.textContent = label; button.setAttribute('aria-pressed', String(topic === 'all'));
       button.addEventListener('click', () => { tabs.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button))); entries.forEach(entry => entry.hidden = topic !== 'all' && entry.dataset.topic !== topic); });
       tabs.append(button);

@@ -40,7 +40,7 @@ try {
   }
   const fallback = await browser.newPage();
   await fallback.goto(new URL('case-study.html?project=not-a-project', base).href);
-  assert.equal(await fallback.locator('#main').getAttribute('data-project'), keys[0]);
+  assert.equal(await fallback.locator('main h1').textContent(), 'Project unavailable');
   await fallback.close();
   console.log('All project templates, next links, responsive layouts and reduced-motion checks passed.');
 } finally { await browser.close(); }

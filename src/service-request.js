@@ -48,6 +48,22 @@ if (form) {
   }
   function updateConnection() {
     const connected = Boolean(endpoint());
+    // Keep the unfinished form out of the public flow until it can deliver requests.
+    if (!connected) {
+      const intro = document.querySelector('.request-intro > p');
+      if (intro) intro.textContent = 'Email us a short introduction to your project and attach your brief or proposal. We can work out the rest together.';
+    }
+    form.hidden = !connected;
+    form.style.setProperty('display', connected ? '' : 'none', 'important');
+    let fallback = document.querySelector('#request-email-fallback');
+    if (!connected && !fallback) {
+      fallback = document.createElement('div');
+      fallback.id = 'request-email-fallback';
+      fallback.className = 'enquiry-direct';
+      fallback.innerHTML = '<h2>Let’s start a conversation.</h2><p>Email us your brief and any proposal files.</p><a href="mailto:hello@ourbrandship.com">Email Brandship ↗</a>';
+      form.before(fallback);
+    }
+    if (fallback) fallback.hidden = connected;
     find('request-connection-note').textContent = connected
       ? 'Your request and any selected files will be sent only after you review and confirm.'
       : 'Preview mode · Backend connection pending. Requests and proposal files are not sent.';

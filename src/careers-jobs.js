@@ -1,3 +1,5 @@
+import {contentSettings} from './sanity-settings.js';
+import {querySanity,CAREERS_QUERY} from './sanity-content.mjs';
 import './careers-jobs.css';
 import { validateCareersContent, careerApplicationHref } from './careers-content.mjs';
 
@@ -72,11 +74,15 @@ if (board) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}content/careers.json`, { signal: controller.signal, cache: 'no-store', credentials: 'omit', redirect: 'error' });
-      if (!response.ok) throw new Error('Unable to load positions.');
-      const raw = await response.text();
-      if (raw.length > 100000) throw new Error('Content is too large.');
-      jobs = validateCareersContent(JSON.parse(raw)).filter(job => job.open);
+      if (contentSettings) {
+        jobs = validateCareersContent({version:1,jobs:await querySanity(contentSettings,CAREERS_QUERY)}).filter(job => job.open);
+      } else {
+        const response = await fetch(`${import.meta.env.BASE_URL}content/careers.json`, { signal: controller.signal, cache: 'no-store', credentials: 'omit', redirect: 'error' });
+        if (!response.ok) throw new Error('Unable to load positions.');
+        const raw = await response.text();
+        if (raw.length > 100000) throw new Error('Content is too large.');
+        jobs = validateCareersContent(JSON.parse(raw)).filter(job => job.open);
+      }
       team.replaceChildren(node('option', 'All teams'));
       team.firstChild.value = '';
       [...new Set(jobs.map(job => job.team))].sort().forEach(name => { const option = node('option', name); option.value = name; team.append(option); });

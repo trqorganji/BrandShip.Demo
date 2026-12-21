@@ -1,3 +1,4 @@
+import './case-portfolio.js';
 const track = document.querySelector('.home-logo-track');
 const projects = document.querySelector('.home-projects');
 if (projects) {
