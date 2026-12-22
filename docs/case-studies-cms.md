@@ -90,14 +90,13 @@ introduce each passage, and artwork comes into focus as it enters. A quiet scene
 indicator tracks the sequence. All effects follow native scrolling; reduced
 motion removes holds, transforms and reveals. No additional CMS fields are needed.
 
-## Work film gallery
+## Work gallery
 
-Our Work uses the same published project documents. Up to three featured projects
-lead the page; if none are featured, the first three published projects appear.
-Visitors can switch previews with named buttons, arrows or a horizontal swipe.
-The gallery alternates a wide project with a pair, regrouping after filters change.
-Scope remains available in native expandable details. Sector, practice and
-challenge controls retain their existing behavior and approval labels.
-Project artwork expands into the case study on ordinary clicks; modified clicks
-and reduced motion use standard navigation. No new CMS fields are required.
+Our Work uses a typographic editorial opening consistent with the other pages,
+followed by a balanced two-column project grid (one column on mobile). Projects
+appear once, with their name, sector and expandable scope. Existing sector,
+practice and challenge filters retain their behavior and approval labels.
+Gentle image and text reveals respect reduced motion. Project links use the
+shared website navigation transition into the cinematic case studies.
+No additional CMS fields are required. Homepage featured selections are unchanged.
 The browser check is `scripts/check-work-film-gallery.mjs`.

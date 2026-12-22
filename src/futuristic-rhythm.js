@@ -6,7 +6,7 @@ import './editorial-art-direction.css';
 export function enhanceFuturisticRhythm() {
   if (document.body.classList.contains('home-page')) return;
   const opening = document.querySelector('.work-catalogue-title');
-  if (opening && !opening.classList.contains('work-portfolio-opening')) {
+  if (opening && !opening.classList.contains('work-editorial-opening') && !opening.classList.contains('work-portfolio-opening')) {
     opening.classList.add('work-portfolio-opening');
     const copy = document.createElement('div');
     copy.className = 'work-opening-copy';
