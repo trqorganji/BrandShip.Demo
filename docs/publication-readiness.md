@@ -1,27 +1,26 @@
-# Content withheld from the public site
+# Publication status
 
-These components remain in source for completion. `src/publication-readiness.css`
-hides them without leaving layout space or exposing their links to keyboard users.
-Do not restore draft copy merely by removing its approval disclaimer.
+The following remain hidden until real approved content exists:
+- Client testimonials and draft client-story gallery, including their About link.
+- Placeholder Reports/News entries in Insights and their approval notice.
 
-- About testimonials and client-story gallery: need real client quotes, attribution,
-  permission to publish, and approved story summaries.
-- About numbers/achievements: need verified figures and sources. Existing values
-  are sample metrics. The selected-work card nested here is withheld too.
-- About journey: all milestones and descriptions are placeholders.
-- Director messages are approved directly by the directors and excluded from this
-  cleanup. Their existing content and behavior remain unchanged.
-- Work practice/challenge filters: inferred classifications need project review.
-- Insights report/news cards: sample content, no approved publication yet. Their
-  filter tabs are omitted. Existing article summaries remain; generic homepage
-  links are removed until real article URLs are supplied.
-- Practice deliverables and methodology/approach: explicitly illustrative content
-  needs confirmation before restoration.
-- Case studies remain visible by request. Their content is managed through the Case
-  Studies collection; see case-studies-cms.md. Empty optional sections are omitted.
-- Contact form: hidden automatically when no valid service request endpoint is
-  configured; visitors can email Brandship instead. A configured endpoint restores
-  the form. Verify delivery and uploads before publishing that configuration.
+Restored at the owner's request, with sample/draft labels preserved:
+- About company numbers/achievements and the nested selected-work card.
+- About journey/history placeholders and their section navigation links.
+- Our Work practice/challenge filters and the note explaining draft classifications.
+- Practice deliverables, methodology and illustrative approach.
+- Case-study research findings and results. If no real content exists, the research
+  section states it is awaiting project findings and the 35% result is explicitly
+  labelled an illustrative example, not client performance.
 
-After adding approved content, remove its relevant hiding selectors and restore
-navigation only to sections that are visible. Rebuild with `npm run build`.
+The team can replace case-study examples through Sanity's Research finding and
+Verified project results fields. Optional supporting context/source fields are shown
+with real results. All source text is rendered safely as text.
+
+Directors' messages remain unchanged. No unapproved client testimonials were restored.
+
+The contact form is visible and usable with review, copy/download and a clear email
+handoff to hello@ourbrandship.com. Proposal originals must be attached by the visitor
+in their email app. No email is automatically sent in this mode, and no false receipt
+is displayed. Direct FormSubmit delivery is prepared but disabled pending inbox
+activation; the owner explicitly requested no setup enquiry or activation email.

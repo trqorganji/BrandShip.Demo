@@ -24,7 +24,7 @@ try {
  await page.route('**/src/sanity-settings.js*',route=>route.fulfill({contentType:'application/javascript',body:'export const contentSettings=null;'}));
  await page.route('**/src/content/case-studies.json*',route=>route.fulfill({contentType:'application/javascript',body:`export default ${JSON.stringify(fixture)}`}));
  const go=async path=>{await page.goto(new URL(path,base).href);await page.waitForLoadState('networkidle');};
- const fresh={...source.projects[0],slug:'cms-test-project',name:'CMS <img src=x onerror=alert(1)> project',featured:true,logo:'',word:'',response:'',statement:'',summary:'',challenge:'',deliveryTitle:'',delivery:'',scope:[],gallery:[{image:source.projects[0].image,alt:'Uploaded project image',caption:'Caption <script>test</script>'}]};
+ const fresh={...source.projects[0],slug:'cms-test-project',name:'CMS <img src=x onerror=alert(1)> project',featured:true,logo:'',word:'',response:'',statement:'',summary:'',challenge:'',deliveryTitle:'',delivery:'',scope:[],researchInsight:'A research finding <img src=x onerror=alert(1)>',performanceResults:[{value:'42%',label:'Measured response',context:'Fixture context',source:'Fixture report'}],gallery:[{image:source.projects[0].image,alt:'Uploaded project image',caption:'Caption <script>test</script>'}]};
  fixture.projects=[fresh,{...source.projects[0],published:false},...source.projects.slice(1)];
  await go('work.html');
  assert.equal(await page.locator('.archive-card').count(),10);
@@ -39,6 +39,11 @@ try {
  assert.equal(await page.locator('main h1').textContent(),fresh.name);
  assert.equal(await page.locator('#cs-brief,#cs-idea,#cs-scope').count(),0);
  assert.equal(await page.locator('.cs-project-gallery figure').count(),1);
+ assert.match(await page.locator('.cs-research').textContent(),/A research finding <img/);
+ assert.equal(await page.locator('.cs-research img').count(),0);
+ assert.equal(await page.locator('.cs-results strong').textContent(),'42%');
+ assert.match(await page.locator('.cs-results').textContent(),/Fixture report/);
+ assert.equal(await page.locator('.cs-results .cs-sample-label').count(),0);
  assert.equal(await page.locator('.cs-project-gallery figcaption').textContent(),fresh.gallery[0].caption);
  assert.equal(await page.locator('.cs-project-gallery script').count(),0);
  assert(await page.locator('.cs-project-gallery img').evaluate(i=>i.complete&&i.naturalWidth>0));

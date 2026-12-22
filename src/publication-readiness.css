@@ -1,28 +1,15 @@
-/* Temporarily withheld until real content, supporting evidence and approval exist.
-   Restore each selector only after completing its entry in docs/publication-readiness.md. */
+/* Client testimonials and unfinished publications remain withheld. The sample
+   sections requested for review are visible with their draft labels intact. */
 html body .about-testimonials,
-html body .about-numbers,
-html body .about-history,
 html body .client-stories,
 html body .testimonial-placeholder,
 html body a[href="#testimonials"],
-html body a[href="#numbers"],
-html body a[href="#history"],
-html body .work-explore,
-html body .work-filter-note,
 html body .insight-placeholder,
-html body .approval-note,
-html body .practice-deliverables,
-html body .practice-method,
-html body .branding-approach,
-html body .case-bridge,
-html body .case-impact-note,
-html body .case-draft-label,
-html body .archive-refine {
-  display: none !important;
+html body .insights-catalogue-content .approval-note,
+html body .case-draft-label {
+  display:none!important;
 }
-
 .case-content-unavailable .archive-empty,
 .case-content-unavailable .archive-tools,
 .case-content-unavailable .filters,
-.case-content-unavailable .archive-mobile-sector {display:none!important}
+.case-content-unavailable .archive-mobile-sector{display:none!important}

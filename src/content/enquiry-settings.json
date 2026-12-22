@@ -1,0 +1,5 @@
+{
+  "recipient": "hello@ourbrandship.com",
+  "provider": "formsubmit",
+  "directSubmissionEnabled": false
+}

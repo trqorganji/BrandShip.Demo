@@ -1,3 +1,4 @@
+import './case-portfolio.js';
 // Editorial additions from the website review. Unapproved facts are explicitly labelled.
 const base = import.meta.env.BASE_URL;
 export const originalServiceCapabilities = [...document.querySelectorAll('.service-stream > article')].map(article => ({ name: article.querySelector('h2')?.textContent, description: article.querySelector('p')?.textContent }));

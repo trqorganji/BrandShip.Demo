@@ -1,3 +1,4 @@
+import './case-portfolio.js';
 import './futuristic-rhythm.css';
 import './editorial-art-direction.css';
 

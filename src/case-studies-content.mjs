@@ -19,13 +19,14 @@ export function validateCaseStudiesContent(content) {
     if (!requiredText(project.name, 160) || typeof project.published !== 'boolean' || typeof project.featured !== 'boolean') throw new Error(`${project.slug}: add a name and publication/featured switches.`);
     if (!Array.isArray(project.filters) || !project.filters.length || !project.filters.every(filter => CASE_SECTORS.includes(filter))) throw new Error(`${project.slug}: select at least one valid sector filter.`);
     if (!requiredText(project.sector, 120) || !validCaseImage(project.image) || !requiredText(project.imageAlt, 250) || (project.logo && !validCaseImage(project.logo))) throw new Error(`${project.slug}: provide a sector, hero image and image description.`);
-    for (const [field,max] of Object.entries({tagline:300,statement:500,summary:5000,challenge:3000,response:5000,deliveryTitle:500,delivery:5000,word:60})) {
+    for (const [field,max] of Object.entries({tagline:300,statement:500,summary:5000,challenge:3000,response:5000,deliveryTitle:500,delivery:5000,word:60,researchInsight:3000})) {
       if (!optionalText(project[field],max)) throw new Error(`${project.slug}: ${field} is too long or contains invalid text.`);
     }
     for (const field of ['scope','outcomes']) {
       if (project[field] != null && (!Array.isArray(project[field]) || project[field].length > 20 || !project[field].every(item => requiredText(item,300)))) throw new Error(`${project.slug}: ${field} must contain at most 20 nonempty text entries.`);
     }
     if (project.gallery != null && (!Array.isArray(project.gallery) || project.gallery.length > 20 || !project.gallery.every(item => validCaseImage(item.image) && requiredText(item.alt,250) && optionalText(item.caption,500)))) throw new Error(`${project.slug}: gallery images need an image and description (at most 20 images).`);
-    return {...project,scope:project.scope || [],outcomes:project.outcomes || [],gallery:project.gallery || []};
+    if(project.performanceResults!=null && (!Array.isArray(project.performanceResults)||project.performanceResults.length>6||!project.performanceResults.every(item=>requiredText(item.value,40)&&requiredText(item.label,120)&&optionalText(item.context,1000)&&optionalText(item.source,300))))throw new Error(`${project.slug}: add a metric value, label and supporting context (up to six results).`);
+    return {...project,scope:project.scope || [],outcomes:project.outcomes || [],gallery:project.gallery || [],performanceResults:project.performanceResults || []};
   });
 }

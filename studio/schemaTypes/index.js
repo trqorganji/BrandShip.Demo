@@ -22,6 +22,13 @@ const caseStudy=defineType({
   field('imageAlt','Main image description','string',250,true,'images'),legacyImage('imagePath','Current main image'),
   defineField({name:'logo',title:'Client logo',type:'image',group:'images'}),legacyImage('logoPath','Current client logo'),
   field('tagline','Short introduction','string',300),field('statement','Brief headline','string',500),field('summary','The brief','text',5000),field('challenge','The challenge','text',3000),field('word','Defining idea','string',60),field('response','Brandship’s direction','text',5000),
+  field('researchInsight','Research finding','text',3000),
+  defineField({name:'performanceResults',title:'Verified project results',type:'array',group:'work',description:'Use measured results with supporting context. The website shows an explicitly labelled sample when no results are supplied.',validation:R=>R.max(6),of:[defineArrayMember({name:'performanceResult',type:'object',fields:[
+    defineField({name:'value',title:'Result / value',type:'string',validation:R=>R.required().min(1).max(40)}),
+    defineField({name:'label',title:'What was measured',type:'string',validation:R=>R.required().min(1).max(120)}),
+    defineField({name:'context',title:'Supporting context',type:'text',validation:R=>R.max(1000)}),
+    defineField({name:'source',title:'Evidence / source',type:'string',validation:R=>R.max(300)})
+  ],preview:{select:{title:'label',subtitle:'value'}}})]}),
   field('deliveryTitle','Work headline','string',500,false,'work'),field('delivery','What Brandship delivered','text',5000,false,'work'),list('scope','Scope of work'),
   defineField({name:'gallery',title:'Project gallery',type:'array',group:'images',validation:R=>R.max(20),of:[defineArrayMember({name:'galleryImage',title:'Project image',type:'object',fields:[
     defineField({name:'image',title:'Image',type:'image',validation:R=>R.required()}),

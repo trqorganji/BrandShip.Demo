@@ -1,3 +1,4 @@
+import './case-portfolio.js';
 import './work-archive-toolbar.css';
 
 const archive = document.querySelector('.work-catalogue');

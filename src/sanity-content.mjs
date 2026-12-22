@@ -13,7 +13,8 @@ export const CASE_STUDIES_QUERY = `*[_type == "caseStudy" && published == true &
   "slug": slug.current, name, sector, filters, published, "featured": coalesce(featured,false),
   "image": coalesce(hero.asset->url,imagePath),imageAlt,
   "logo": coalesce(logo.asset->url,logoPath),
-  tagline,statement,summary,challenge,word,response,deliveryTitle,delivery,
+  tagline,statement,summary,challenge,word,response,deliveryTitle,delivery,researchInsight,
+  "performanceResults":coalesce(performanceResults[]{value,label,context,source},[]),
   "scope": coalesce(scope,[]),"outcomes": [],
   "gallery": coalesce(gallery[]{"image":coalesce(image.asset->url,imagePath),alt,caption},[])
 }`;

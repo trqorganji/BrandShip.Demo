@@ -31,8 +31,11 @@ has been purchased. Remove a member in Sanity to revoke their access.
 Careers is in the same editor. Add a role, provide 1 to 4 short requirements, turn
 on Accepting applications and Publish. Applicants still apply by email.
 
-Empty optional sections are omitted. Testimonials are still withheld until genuine
-client material is available. No fabricated performance results are published.
+Empty optional story sections are omitted. Research and results now show clearly
+labelled placeholders when no real findings are supplied, including an illustrative
+35% result that is explicitly not client performance. Use Research finding and
+Verified project results to replace these examples with sourced content. Testimonials
+remain withheld until genuine client material is available.
 
 ## Developer setup
 

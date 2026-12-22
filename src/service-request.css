@@ -117,3 +117,5 @@ body.brand-ink .service-request-form .request-success p{font-size:14px;color:#ba
   body.brand-ink .service-request-form label.request-upload{padding:16px 12px}
 }
 @media(prefers-reduced-motion:reduce){.service-request-form *{transition:none!important}}
+
+body.brand-ink .service-request-form a.request-button{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:48px;padding:13px 19px;background:#00a3ff;border:1px solid #00a3ff;border-radius:7px;color:#07141e;font-size:13px;font-weight:600;text-decoration:none}.request-email-handoff p{font-size:14px;line-height:1.8;max-width:65ch}.request-email-handoff h3{font-size:18px}.request-email-handoff ul{padding-left:20px;overflow-wrap:anywhere}.request-copy-fallback-label{display:none!important}.request-copy-fallback-label:has(+textarea:not([hidden])){display:block!important}.service-request-form #request-copy-fallback{width:100%;resize:vertical}.service-request-form #request-email-handoff-title{scroll-margin-top:125px}.service-request-form #request-attachment-reminder{padding:18px;border:1px solid #375367;border-radius:8px;background:#00a3ff06}

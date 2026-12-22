@@ -1,3 +1,5 @@
+import deliverySettings from './content/enquiry-settings.json';
+import {enquiryMailto,submitFormSubmit} from './enquiry-delivery.mjs';
 import './service-request.css';
 import './request-form-cta.css';
 
@@ -18,7 +20,7 @@ if (form) {
   const fileList = find('request-file-list');
   const uploadError = find('request-upload-error');
   const maxFileSize = 10 * 1024 * 1024;
-  const maxTotalSize = 20 * 1024 * 1024;
+  const maxTotalSize = 10 * 1024 * 1024;
   const acceptedTypes = {
     pdf: ['application/pdf'],
     doc: ['application/msword'],
@@ -46,32 +48,25 @@ if (form) {
       return url.href;
     } catch { return null; }
   }
+  const deliveryMode=()=>endpoint()?'api':deliverySettings.directSubmissionEnabled?'formsubmit':'email';
   function updateConnection() {
-    const connected = Boolean(endpoint());
-    // Keep the unfinished form out of the public flow until it can deliver requests.
-    if (!connected) {
-      const intro = document.querySelector('.request-intro > p');
-      if (intro) intro.textContent = 'Email us a short introduction to your project and attach your brief or proposal. We can work out the rest together.';
-    }
-    form.hidden = !connected;
-    form.style.setProperty('display', connected ? '' : 'none', 'important');
-    let fallback = document.querySelector('#request-email-fallback');
-    if (!connected && !fallback) {
-      fallback = document.createElement('div');
-      fallback.id = 'request-email-fallback';
-      fallback.className = 'enquiry-direct';
-      fallback.innerHTML = '<h2>Let’s start a conversation.</h2><p>Email us your brief and any proposal files.</p><a href="mailto:hello@ourbrandship.com">Email Brandship ↗</a>';
-      form.before(fallback);
-    }
-    if (fallback) fallback.hidden = connected;
-    find('request-connection-note').textContent = connected
-      ? 'Your request and any selected files will be sent only after you review and confirm.'
-      : 'Preview mode · Backend connection pending. Requests and proposal files are not sent.';
-    find('request-review-note').textContent = connected
-      ? 'Ready to share? Send your request and the selected files to the connected enquiry service.'
-      : 'Connection pending: nothing has been sent. Your answers and files stay in this tab. You can download a copy of your brief below.';
-    send.disabled = !connected || pending;
-    return connected;
+    const emailMode=deliveryMode()==='email';
+    form.hidden=false;
+    form.dataset.deliveryMode=deliveryMode();
+    find('request-connection-note').textContent=emailMode
+      ? 'Prepare your enquiry here, then send it from your email app.'
+      : 'Review your enquiry before sending your details and proposal files.';
+    find('request-review-note').textContent=emailMode
+      ? `Continue to an email draft addressed to ${deliverySettings.recipient}. Attach any selected proposal files in your email app before sending.`
+      : 'Ready to share? Send your enquiry and the selected proposal files to Brandship.';
+    find('request-message-help').textContent=emailMode
+      ? 'A short note is enough. If you choose a proposal instead, attach the original file in your email app.'
+      : 'Upload a proposal below to skip writing a note.';
+    find('request-upload-help').innerHTML='PDF, Word or PowerPoint · Up to 3 files<br>10 MB per file · 10 MB in total';
+    form.querySelector('.request-upload strong').firstChild.textContent=emailMode?'Choose proposal files ':'Attach a brief or proposal ';
+    send.firstChild.textContent=emailMode?'Continue in email ':'Send request ';
+    send.disabled=pending;
+    return !emailMode;
   }
   function updateServices(showError = false) {
     const selected = services.filter(input => input.checked);
@@ -130,7 +125,7 @@ if (form) {
       fileList.append(item);
     });
     find('request-file-status').textContent = files.length
-      ? `${files.length} of 3 files selected · ${sizeLabel(files.reduce((sum, file) => sum + file.size, 0))} in total. Not sent yet.`
+      ? `${files.length} of 3 files selected · ${sizeLabel(files.reduce((sum, file) => sum + file.size, 0))} in total. ${deliveryMode()==='email'?'Attach the originals in your email app.':'Not sent yet.'}`
       : '';
     updateBriefValidity();
   }
@@ -147,7 +142,7 @@ if (form) {
       if (file.size > maxFileSize) { error = 'Each proposal file must be 10 MB or smaller.'; break; }
     }
     if (!error && files.length + unique.length > 3) error = 'You can attach up to 3 files. Remove a file before adding another.';
-    if (!error && [...files, ...unique].reduce((sum, file) => sum + file.size, 0) > maxTotalSize) error = 'The combined file size must be 20 MB or smaller.';
+    if (!error && [...files, ...unique].reduce((sum, file) => sum + file.size, 0) > maxTotalSize) error = 'The combined file size must be 10 MB or smaller.';
     uploadError.textContent = error;
     uploadError.hidden = !error;
     if (!error) { files.push(...unique); renderFiles(); }
@@ -203,6 +198,7 @@ if (form) {
   });
   function edit() {
     review.hidden = true;
+    find('request-email-handoff').hidden=true;
     editor.hidden = false;
     editorActions.hidden = false;
     announce('');
@@ -210,7 +206,7 @@ if (form) {
   }
   find('request-edit').addEventListener('click', edit);
   find('request-download').addEventListener('click', () => {
-    const brief = ['BRANDSHIP / PROJECT ENQUIRY', 'Prepared locally. This is not a submission confirmation.', '', ...summaryRows().map(([label, value]) => `${label}\n${value}\n`), 'Documents are not embedded in this text file. Keep the original proposal files separately.'].join('\n');
+    const brief = ['BRANDSHIP / PROJECT ENQUIRY', 'Prepared enquiry. Send this brief with your proposal files.', '', ...summaryRows().map(([label, value]) => `${label}\n${value}\n`), 'Documents are not embedded in this text file. Keep the original proposal files separately.'].join('\n');
     const url = URL.createObjectURL(new Blob([brief], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
@@ -218,16 +214,47 @@ if (form) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  async function copyEnquiry() {
+    const {text}=enquiryMailto(deliverySettings.recipient,summaryRows());
+    try {await navigator.clipboard.writeText(text);announce('Enquiry copied. Paste it into your email before sending.');}
+    catch {
+      const copyBox=find('request-copy-fallback');
+      copyBox.hidden=false;copyBox.value=text;copyBox.focus();copyBox.select();
+      announce('Select and copy the enquiry below, then paste it into your email.');
+    }
+  }
+  find('request-copy').addEventListener('click',copyEnquiry);
+  find('request-copy-handoff').addEventListener('click',copyEnquiry);
+  find('request-handoff-edit').addEventListener('click',edit);
+  find('request-handoff-download').addEventListener('click',()=>find('request-download').click());
   send.addEventListener('click', async () => {
-    if (pending || review.hidden) return;
-    const destination = endpoint();
-    if (!destination) { updateConnection(); announce('Sending is unavailable until a secure backend endpoint is configured.', true); return; }
-    if (!form.checkValidity()) { edit(); validate(); return; }
+    if(pending||review.hidden)return;
+    if(!form.checkValidity()){edit();validate();return;}
+    const mode=deliveryMode();
+    if(mode==='email') {
+      const draft=enquiryMailto(deliverySettings.recipient,summaryRows());
+      const open=find('request-open-email');open.href=draft.href;
+      find('request-long-enquiry-note').hidden=!draft.shortened;
+      const checklist=find('request-email-attachments');checklist.replaceChildren();
+      files.forEach(file=>{const li=document.createElement('li');li.textContent=file.name;checklist.append(li);});
+      find('request-attachment-reminder').hidden=!files.length;
+      review.hidden=true;find('request-email-handoff').hidden=false;
+      announce('Your email draft is ready. Send it from your email app to complete the enquiry.');
+      find('request-email-handoff-title').focus();open.click();return;
+    }
+    const destination=endpoint();
     const payload = new FormData(form);
     for (const [key, value] of payload) if (typeof value === 'string' && key !== 'services') payload.set(key, value.trim());
     files.forEach(file => payload.append('proposals', file, file.name));
     payload.set('client_request_id', requestId);
     payload.set('form_version', '2');
+    if(mode==='formsubmit') {
+      pending=true;send.disabled=true;
+      announce('Opening the secure submission step. Keep this tab open.');
+      try {submitFormSubmit({form,payload,recipient:deliverySettings.recipient,returnUrl:new URL(`${import.meta.env.BASE_URL}contact.html?enquiry=received`,location.origin).href});}
+      catch {pending=false;updateConnection();announce('We could not open the submission step. Your details are still here. Please try again or email Brandship.',true);}
+      return;
+    }
     pending = true;
     send.disabled = true;
     editor.disabled = true;
@@ -272,6 +299,7 @@ if (form) {
       updateConnection();
     }
   });
+  addEventListener('pageshow',()=>{if(deliveryMode()==='formsubmit'){pending=false;updateConnection();}});
   find('request-start-again').addEventListener('click', () => {
     success.hidden = true;
     find('request-connection-note').hidden = false;
@@ -287,4 +315,8 @@ if (form) {
   updateServices(false);
   updateConnection();
   form.dataset.requestReady = 'true';
+  if(new URLSearchParams(location.search).get('enquiry')==='received'&&deliveryMode()==='formsubmit'){
+    editor.hidden=true;editorActions.hidden=true;success.hidden=false;find('request-connection-note').hidden=true;
+    find('request-success-title').focus();
+  }
 }

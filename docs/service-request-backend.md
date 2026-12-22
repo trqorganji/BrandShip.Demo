@@ -4,29 +4,49 @@ The form is at `contact.html`. Existing “Let’s talk” and service-page cont
 
 ## Current behaviour
 
-With no endpoint configured, clients can complete the questionnaire, select proposal files,
-review their request, edit it, and download their answers as a text brief. The Send button is
-disabled and the interface explicitly says nothing has been sent. The downloaded text file
-does **not** contain the documents. Files and answers are held only in the current tab; this
-feature does not persist them in local storage or send them to analytics.
+The form is visible and usable. It validates name, email, service selections,
+a short note or proposal, and permission to respond, then offers a review screen.
+Visitors can edit, copy the full enquiry or download their brief.
 
-The static GitHub Pages demo does not itself receive or store submissions. No backend,
-email-delivery account, external upload service or database has been created.
+The owner confirmed hello@ourbrandship.com as the recipient and requested that no
+setup enquiry or activation email be sent. Therefore `directSubmissionEnabled` is
+false in `src/content/enquiry-settings.json`. In this mode, Continue in email opens
+a prefilled draft in the visitor's email app. The next screen clearly explains
+that the visitor must send it themselves and attach selected original proposal
+files. Nothing is sent automatically, and no submission success is fabricated.
+For long drafts exceeding common mail-client URL limits, the page explicitly asks
+the visitor to paste the copied full enquiry or attach the downloaded brief.
+The fallback textarea supports manual copying when clipboard access is unavailable.
 
-## Configure delivery
+The form does not store personal details or documents in local storage or Sanity.
 
-1. Implement or connect an HTTPS endpoint with the contract below.
-2. Copy `.env.example` to your local environment configuration and set
-   `VITE_SERVICE_REQUEST_ENDPOINT=https://your-api.example/service-requests`.
-3. Restart the dev server, or rebuild and deploy. For GitHub Actions, provide the variable
-   to the **build** step using the repository's approved configuration mechanism.
-4. Test actual file storage and request delivery before making the form live.
+## Prepared direct email delivery
 
-Alternatively, a developer can set the form's `data-endpoint` attribute. The environment
-variable takes precedence. Query parameters never select the submission destination.
-Only HTTPS is accepted, except HTTP on localhost/loopback for development. Embedded URL
-credentials, fragments and redirects are rejected. `VITE_` values are public browser
-configuration: **do not put secrets or API keys there**.
+FormSubmit's documented native multipart flow is implemented in
+`src/enquiry-delivery.mjs`, including individual attachment fields, its normal spam
+check/CAPTCHA and a return URL. Use native multipart rather than assuming its AJAX
+endpoint supports attachments. File limits are three files, up to 10 MiB each and
+10 MiB combined, matching the provider's documented total limit.
+
+Before enabling:
+1. Obtain the owner's approval to send a setup enquiry to hello@ourbrandship.com.
+2. Submit that labelled test, open the activation email in that inbox, and activate.
+3. Verify an actual enquiry and attachment arrive. No test has been sent yet.
+4. Set `directSubmissionEnabled` to true and deploy. Regular visitors can then submit
+   directly after review; the provider handles its spam check and redirects back.
+5. Review the provider's retention/privacy behaviour before enabling live intake.
+
+Official documentation: https://formsubmit.co/documentation and
+https://formsubmit.co/help. The provider says it retains submission text for 30 days
+but not uploaded files. The recipient must retain attachments from email as needed.
+No account, access token or third-party API secret is embedded in the website.
+
+An alternative approved HTTPS API may still be configured through
+`VITE_SERVICE_REQUEST_ENDPOINT` or the form's `data-endpoint`. An explicit endpoint
+takes precedence over email/native modes. Query parameters never select a backend.
+Only HTTPS is accepted except HTTP on local loopback for development. This custom
+API mode uses the request/response contract below, including confirmation of receipt
+before clearing the form. Keep API credentials server-side.
 
 ## Request contract
 
@@ -87,7 +107,7 @@ was accepted before its response was lost.
 Browser validation is a usability feature, **not** a security boundary. The backend must:
 
 - Independently validate every field, service key, consent value and honeypot.
-- Enforce at most 3 files, 10 MiB per file and 20 MiB combined; reject empty files.
+- Enforce at most 3 files, 10 MiB per file and 10 MiB combined; reject empty files.
 - Accept PDF, DOC, DOCX, PPT and PPTX only. Check actual file contents/signatures, not just
   client-supplied extensions or MIME types. Scan uploads; handle archive-based Office
   formats safely and reject macro-enabled or unsupported content.
@@ -102,7 +122,7 @@ Browser validation is a usability feature, **not** a security boundary. The back
 
 ## Verification
 
-`scripts/check-service-request.mjs` exercises preview mode, catalogue coverage, conditional
+`scripts/check-service-request.mjs` exercises email handoff, catalogue coverage, conditional
 Other fields, file selection/removal/limits, review and brief download, safe text rendering,
 and mocked failure/success responses. Its POST interceptor prevents real enquiry delivery.
 Use the same `PLAYWRIGHT_MODULE`, `CHROME_EXECUTABLE` and `RESPONSIVE_BASE_URL` environment

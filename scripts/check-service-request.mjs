@@ -19,6 +19,12 @@ try {
     await new Promise(resolve => setTimeout(resolve, 150));
     return intercepted.fulfill({ status: outcome === 'error' ? 503 : 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': new URL(base).origin }, body: JSON.stringify({ ok: outcome === 'success' }) });
   });
+  await page.addInitScript(()=>{
+    sessionStorage.setItem('brandship-intro-seen','1');sessionStorage.setItem('brandship-arrival-seen','1');
+    const click=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){if(this.href.startsWith('mailto:')){window.preparedEmail=this.href;return;}return click.call(this);};
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedEnquiry=text;}}});
+  });
   await page.goto(new URL(route, base).href);
   await page.locator('[data-request-ready="true"]').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -99,9 +105,18 @@ try {
   assert.equal(await page.locator('#request-summary img').count(), 0, 'Summary must render client content as text');
   assert.match(await page.locator('#request-summary').textContent(), /<img src=x onerror=alert\(1\)>/);
   if (!process.env.SERVICE_REQUEST_CONNECTED_BUILD) {
-    assert(await page.locator('#request-send').isDisabled());
-    assert.match(await page.locator('#request-review-note').textContent(), /nothing has been sent/i);
-    assert.equal(posts.length, 0);
+    assert(await page.locator('#request-send').isEnabled());
+    assert.match(await page.locator('#request-review-note').textContent(), /email app/i);
+    await page.locator('#request-send').click();
+    assert(await page.locator('#request-email-handoff').isVisible());
+    assert.equal(await page.locator('#request-email-attachments li').count(),2);
+    assert(await page.locator('#request-success').isHidden());
+    assert.match(await page.evaluate(()=>window.preparedEmail),/^mailto:hello@ourbrandship.com/);
+    await page.locator('#request-copy-handoff').click();
+    assert.match(await page.evaluate(()=>window.copiedEnquiry),/visual identity/i);
+    assert.equal(posts.length,0,'Email handoff must not send anything to an external service');
+    await page.locator('#request-handoff-edit').click();
+    await page.locator('#request-review-button').click();
   }
   const downloaded = page.waitForEvent('download');
   await page.locator('#request-download').click();
@@ -136,7 +151,7 @@ try {
   await picker.setInputFiles(Array.from({ length: 4 }, (_, i) => ({ ...pdf, name: `proposal-${i}.pdf` })));
   assert.match(await page.locator('#request-upload-error').textContent(), /3 files/);
   await picker.setInputFiles(Array.from({ length: 3 }, (_, i) => ({ ...pdf, name: `large-${i}.pdf`, buffer: Buffer.alloc(8 * 1024 * 1024) })));
-  assert.match(await page.locator('#request-upload-error').textContent(), /20 MB/);
+  assert.match(await page.locator('#request-upload-error').textContent(), /10 MB/);
   assert.equal(await page.locator('#request-file-list li').count(), 0);
   await page.evaluate(() => {
     const transfer = new DataTransfer();
@@ -165,7 +180,7 @@ try {
   await page.locator('[data-request-ready="true"]').waitFor();
   assert(await page.locator('[name=services][value=strategy]').isChecked());
   assert.equal(await page.locator('[name=services]:checked').count(), 1, 'Only known service keys can be preselected');
-  if (!process.env.SERVICE_REQUEST_CONNECTED_BUILD) assert(await page.locator('#request-send').isDisabled(), 'Query parameters must not enable an upload destination');
+  if (!process.env.SERVICE_REQUEST_CONNECTED_BUILD) assert.equal(await page.locator('.service-request-form').getAttribute('data-delivery-mode'),'email','Query parameters must not enable an upload destination');
   assert.deepEqual(errors, []);
   console.log('Short enquiry, note-or-proposal validation, optional details, service catalogue, files/limits/drop/removal, safe review, mocked delivery/retries and 4 responsive widths: passed');
 } finally { await browser.close(); }
