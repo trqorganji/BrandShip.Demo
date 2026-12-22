@@ -14,9 +14,8 @@ requestAnimationFrame(()=>{
   document.body.classList.add('work-gallery-page');
   opening.className='work-catalogue-title work-editorial-opening';
   const heading=opening.querySelector('h1');
-  const description=opening.querySelector('p');
   const copy=document.createElement('div');copy.className='work-editorial-copy';
-  const eyebrow=document.createElement('span');eyebrow.textContent='Brandship / Selected work';copy.append(eyebrow,heading,description);
+  const eyebrow=document.createElement('span');eyebrow.textContent='Brandship / Selected work';copy.append(eyebrow,heading);
   opening.replaceChildren(copy);
   const items=cards.map(card=>{
     const wrapper=document.createElement('article');wrapper.className='work-gallery-item';
@@ -45,7 +44,7 @@ requestAnimationFrame(()=>{
       track(meta.animate([{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 0'}],{duration:700,delay:140,easing:'ease-out'}));
     });
   },{threshold:.1});items.forEach(({wrapper})=>observer.observe(wrapper));
-  // Keep the existing filter controls and counts; give them a compact sticky home.
+  // Keep the existing filter controls and counts; keep them above the gallery.
   const head=catalogue.querySelector('.work-directory-head'),tools=catalogue.querySelector('.archive-tools');
   let chapter=head.closest('.ink-filter-chapter');
   if(!chapter){chapter=document.createElement('div');chapter.className='ink-filter-chapter ink-dark ink-chapter';head.before(chapter);chapter.append(head);if(tools)chapter.append(tools);}
