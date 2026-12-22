@@ -143,3 +143,5 @@ import './service-request.js';
 import './mobile-experience.js';
 import './web-development.css';
 import './mobile-refinement.css';
+
+import './work-film-gallery.js';
