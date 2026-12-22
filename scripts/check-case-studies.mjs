@@ -25,7 +25,7 @@ try {
         await page.locator(selector).scrollIntoViewIfNeeded();
         assert((await page.evaluate(() => document.documentElement.scrollWidth)) <= width + 1, `${key} overflows at ${width}px in ${selector}`);
       }
-      assert(await page.locator('.cs-client-mark img').evaluate(img => img.complete && img.naturalWidth > 0), `${key}: client mark must load`);
+      await page.waitForFunction(() => {const img=document.querySelector('.cs-client-mark img');return img?.complete && img.naturalWidth > 0;});
       assert.deepEqual(errors, [], `${key}: no runtime or asset errors`);
       console.log(`${width}px ${key}: passed`);
     }

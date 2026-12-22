@@ -46,7 +46,8 @@ try {
  assert.equal(await page.locator('.cs-results .cs-sample-label').count(),0);
  assert.equal(await page.locator('.cs-project-gallery figcaption').textContent(),fresh.gallery[0].caption);
  assert.equal(await page.locator('.cs-project-gallery script').count(),0);
- assert(await page.locator('.cs-project-gallery img').evaluate(i=>i.complete&&i.naturalWidth>0));
+ await page.locator('.cs-project-gallery img').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const i=document.querySelector('.cs-project-gallery img');return i?.complete&&i.naturalWidth>0;});
  assert.equal(await page.locator('.cs-chapter-nav a').count(),1);
  await go('case-study.html?project=king-salman-gate');
  assert.equal(await page.locator('main h1').textContent(),'Project unavailable');

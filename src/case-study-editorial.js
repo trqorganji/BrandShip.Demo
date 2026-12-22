@@ -1,3 +1,4 @@
+import {initCaseCinema} from './case-study-cinema.js';
 import {caseAssetUrl} from './case-studies-content.mjs';
 import './case-study-editorial.css';
 
@@ -62,59 +63,5 @@ export function renderCaseStudy({ key, data, nextKey, next, index, total }) {
     <section class="cs-results cs-shell" aria-labelledby="cs-results-title"><div class="cs-section-heading"><h2 id="cs-results-title">Project results<span class="cs-blue-stop">.</span></h2></div><div class="cs-results-grid">${data.performanceResults?.length ? data.performanceResults.map(item=>`<article><strong>${escape(item.value)}</strong><h3>${escape(item.label)}</h3>${item.context ? `<p>${escape(item.context)}</p>` : ''}${item.source ? `<small>Source: ${escape(item.source)}</small>` : ''}</article>`).join('') : '<article><span class="cs-sample-label">Illustrative result · sample only</span><strong>35%</strong><h3>Example performance measure</h3><p>This number demonstrates the layout. It is not a verified result for this client. Approved measures and sources will replace it.</p></article>'}</div></section>
     ${next ? `<section class="cs-next cs-shell" aria-label="Next project"><div class="cs-next-top"><span class="cs-eyebrow">Continue exploring</span><a href="${base}work.html">View all work ${arrow}</a></div><a class="cs-next-link" href="${base}case-study.html?project=${nextKey}"><img src="${asset(next.image)}" alt="" loading="lazy" decoding="async"><div><span>Next case study / ${escape(next.sector)}</span><h2>${escape(next.name)}</h2></div>${arrow}</a></section>` : ''}`;
   main.removeAttribute('aria-busy');
-  enableCaseMotion(main);
-}
-
-function enableCaseMotion(main) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width:800px)');
-  const hero = main.querySelector('.cs-hero');
-  const concept = main.querySelector('.cs-concept');
-  const active = new Set();
-  let frame = 0;
-  function paint() {
-    frame = 0;
-    active.forEach(section => {
-      const box = section.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (innerHeight * .85 - box.top) / Math.max(1, box.height * .75)));
-      if (section === concept) {
-        section.style.setProperty('--concept-progress', reduced.matches ? 1 : progress);
-        section.style.setProperty('--concept-drift', `${reduced.matches || mobile.matches ? 0 : (progress - .5) * 60}px`);
-      } else section.style.setProperty('--hero-depth', `${reduced.matches || mobile.matches ? 0 : Math.max(0, Math.min(70, -box.top * .16))}px`);
-    });
-  }
-  const schedule = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(paint); };
-  const visibility = new IntersectionObserver(entries => {
-    entries.forEach(entry => { if (entry.isIntersecting) active.add(entry.target); else active.delete(entry.target); });
-    schedule();
-  }, { rootMargin: '100px' });
-  [hero, concept].filter(Boolean).forEach(section => visibility.observe(section));
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
-  reduced.addEventListener('change', schedule);
-  document.addEventListener('visibilitychange', schedule);
-  const reveals = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-    if (!isIntersecting) return;
-    if (!reduced.matches) {
-      const animation = target.animate([{ opacity: .6, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      const stop = () => { if (reduced.matches) animation.cancel(); };
-      reduced.addEventListener('change', stop);
-      animation.finished.catch(() => {}).finally(() => reduced.removeEventListener('change', stop));
-    }
-    reveals.unobserve(target);
-  }), { threshold: .12 });
-  main.querySelectorAll('.cs-overview,.cs-challenge,.cs-work-intro,.cs-client-mark,.cs-scope-grid').forEach(item => reveals.observe(item));
-  const chapterLinks = [...main.querySelectorAll('.cs-chapter-nav a')];
-  function markChapter(id) {
-    chapterLinks.forEach(link => {
-      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
-  const chapters = new IntersectionObserver(entries => entries.forEach(entry => {
-    if (entry.isIntersecting) markChapter(entry.target.id);
-  }), { rootMargin: '-25% 0px -60% 0px' });
-  main.querySelectorAll('section[id]').forEach(section => chapters.observe(section));
-  chapterLinks.forEach(link => link.addEventListener('click', () => markChapter(link.hash.slice(1))));
-  markChapter('cs-brief');
+  initCaseCinema(main);
 }

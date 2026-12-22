@@ -68,3 +68,17 @@ If the website moves to a new domain, add that exact origin before deploying.
 References: [Sanity authentication](https://www.sanity.io/docs/studio/custom-auth),
 [roles](https://www.sanity.io/docs/user-guides/roles), and
 [published perspectives](https://www.sanity.io/docs/content-lake/perspectives).
+
+## Cinematic case study reader
+
+Case studies keep the same CMS fields and content. The reader uses a stationary
+project backdrop and a native scrolling story region. Logos, copy and artwork
+flow through that region; the header and chapter controls stay in place.
+Visitors can scroll or swipe, use keyboard navigation, jump between chapters,
+or start the optional Play flow. Manual interaction stops playback. Reduced
+motion disables playback and entrance animations. Existing project URLs and
+chapter deep links remain supported.
+
+Run `scripts/check-case-study-cinema.mjs` with the same Playwright/Chrome
+environment variables as the other browser checks to verify content retention,
+stationary backdrop, chapter navigation, playback, keyboard use and reduced motion.
