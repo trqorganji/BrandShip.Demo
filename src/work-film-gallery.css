@@ -9,7 +9,7 @@ body.work-gallery-page .work-editorial-opening h1{position:static;transform:none
 body.work-gallery-page .work-editorial-opening h1 em{font-style:normal;color:#00a3ff}
 body.work-gallery-page .work-editorial-opening p{max-width:42ch;margin:0;padding-bottom:5px;text-align:left;font-size:clamp(15px,1.3vw,19px);line-height:1.85;color:#adbfcb}
 .work-gallery-page .work-catalogue-content{min-width:0;overflow:visible}
-body.work-gallery-page .ink-filter-chapter.work-gallery-filters{position:sticky;top:103px;z-index:8;background:#090c10f5;backdrop-filter:blur(16px);padding:18px 0 0;margin:0 0 38px;border-top:1px solid #ffffff20}
+body.work-gallery-page .ink-filter-chapter.work-gallery-filters{position:relative;top:auto;z-index:auto;background:transparent;padding:12px 0 0;margin:0 0 26px;border-top:1px solid #ffffff20}
 body.work-gallery-page .work-gallery-filters .work-directory-head>p{display:none}
 body.work-gallery-page .work-gallery-filters .filters{gap:8px 25px;flex-wrap:wrap;border:0}
 body.work-gallery-page .work-gallery-filters .filters button{font-size:10px;letter-spacing:.05em;padding:10px 0;min-height:38px}
@@ -42,7 +42,7 @@ body.work-gallery-page .work-catalogue .archive-card:hover .work-project-arrow{t
  .work-editorial-copy>span{margin:0;font-size:9px}
  body.work-gallery-page .work-editorial-opening h1{font-size:clamp(54px,13vw,82px)}
  body.work-gallery-page .work-editorial-opening p{max-width:38ch;font-size:14px;line-height:1.8}
- body.work-gallery-page .ink-filter-chapter.work-gallery-filters{top:82px;padding-top:12px;margin-bottom:28px}
+ body.work-gallery-page .ink-filter-chapter.work-gallery-filters{top:auto;padding-top:12px;margin-bottom:22px}
  body.work-gallery-page .work-gallery-filters .archive-mobile-sector{display:flex;gap:15px;align-items:center}
  body.work-gallery-page .work-gallery-filters .archive-mobile-sector>span{margin:0;font-size:9px}
  body.work-gallery-page .work-gallery-filters .archive-mobile-sector select{min-height:44px;font-size:14px;padding:8px 30px 8px 12px;min-width:0}
