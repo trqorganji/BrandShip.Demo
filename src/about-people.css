@@ -1,4 +1,4 @@
-/* The board remains still. Employee profiles move without a carousel frame. */
+/* Board portrait motion is handled by leadership-motion. Employee profiles use a separate carousel. */
 .partnership-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:42px}
 .partner-card{min-width:0}
 .partner-card figure{margin:0;overflow:hidden;aspect-ratio:4/5;background:#18232c}
