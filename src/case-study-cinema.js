@@ -1,4 +1,5 @@
 import './case-study-cinema.css';
+import {createCaseScenes} from './case-study-scenes.js';
 
 export function initCaseCinema(main){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,6 +34,7 @@ export function initCaseCinema(main){
   const progress=document.createElement('div');progress.className='cs-film-progress';progress.setAttribute('aria-hidden','true');progress.innerHTML='<i></i>';
   main.append(backdrop,region,hud,progress);
   main.classList.add('cs-cinema');document.body.classList.add('case-cinema-page');
+  const scenes=createCaseScenes({main,flow,region,backdrop,reduced});
   const play=controls.querySelector('button');const position=controls.querySelector('.cs-film-position');
   const links=[...main.querySelectorAll('.cs-chapter-nav a')];
   const storyChapters=links.map(link=>flow.querySelector(link.hash)).filter(Boolean);
@@ -62,7 +64,7 @@ export function initCaseCinema(main){
     const target=[...flow.querySelectorAll('[id]')].find(node=>`#${node.id}`===hash);
     if(!target)return false;
     stop();
-    const top=target.getBoundingClientRect().top-region.getBoundingClientRect().top+region.scrollTop-60;
+    const top=scenes.targetTop(target) ?? target.getBoundingClientRect().top-region.getBoundingClientRect().top+region.scrollTop-60;
     region.scrollTo({top:Math.max(0,top),behavior:smooth()});
     if(updateUrl)history.replaceState(null,'',hash);
     return true;
@@ -77,7 +79,7 @@ export function initCaseCinema(main){
     region.scrollTo({top:0,behavior:smooth()});
   },true);
   function render(){
-    renderFrame=0;
+    renderFrame=0;scenes.paint();
     const fraction=region.scrollTop/Math.max(1,region.scrollHeight-region.clientHeight);
     progress.style.setProperty('--film-progress',String(fraction));
     position.textContent=`${String(Math.round(fraction*100)).padStart(2,'0')}%`;
@@ -114,12 +116,12 @@ export function initCaseCinema(main){
       animations.add(animation);animation.finished.catch(()=>{}).finally(()=>animations.delete(animation));
     });
   },{root:region,threshold:.12});
-  flow.querySelectorAll('.cs-hero-copy,.cs-opening-visual,.cs-overview,.cs-facts,.cs-challenge,.cs-research,.cs-concept-stage,.cs-strategy,.cs-work-intro,.cs-project-gallery figure,.cs-scope-grid li,.cs-results-grid article,.cs-next-link').forEach(node=>observer.observe(node));
+  flow.querySelectorAll('.cs-overview,.cs-facts,.cs-challenge,.cs-research,.cs-concept-stage,.cs-strategy,.cs-work-intro,.cs-project-gallery figure,.cs-scope-grid li,.cs-results-grid article,.cs-next-link').forEach(node=>observer.observe(node));
   new ResizeObserver(schedule).observe(flow);
   reduced.addEventListener('change',()=>{stop();if(reduced.matches)animations.forEach(animation=>animation.cancel());schedule();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else schedule();});
   addEventListener('hashchange',()=>jump(location.hash,false));
-  addEventListener('resize',schedule,{passive:true});
+  addEventListener('resize',()=>{scenes.invalidate();schedule();},{passive:true});
   if(location.hash)(document.fonts?.ready || Promise.resolve()).then(()=>requestAnimationFrame(()=>jump(location.hash,false)));
   schedule();
 }

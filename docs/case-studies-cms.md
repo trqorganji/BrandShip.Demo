@@ -82,3 +82,10 @@ chapter deep links remain supported.
 Run `scripts/check-case-study-cinema.mjs` with the same Playwright/Chrome
 environment variables as the other browser checks to verify content retention,
 stationary backdrop, chapter navigation, playback, keyboard use and reduced motion.
+
+Scenes now separate the opening, artwork, brief, insight, idea, work, craft,
+results and next project. Compact scenes briefly hold inside the viewport; long
+copy flows normally. The logo and title reveal in sequence, chapter slates
+introduce each passage, and artwork comes into focus as it enters. A quiet scene
+indicator tracks the sequence. All effects follow native scrolling; reduced
+motion removes holds, transforms and reveals. No additional CMS fields are needed.
